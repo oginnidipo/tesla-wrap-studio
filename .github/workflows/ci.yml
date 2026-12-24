@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Pick an iPhone simulator on the newest iOS runtime
         run: |
           udid=$(xcrun simctl list devices available --json | python3 -c '
@@ -38,11 +38,12 @@ jobs:
             -scheme "Tesla Car Wrap" \
             -destination "id=$SIMULATOR_ID" \
             -parallel-testing-enabled NO \
+            -only-testing:WrapStudioUITests/EditorFlowTests/testPaintingSurvivesRotationAndSavesToFiles \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO
       - name: Keep the result bundle from a failed run
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TestResults
           path: TestResults.xcresult

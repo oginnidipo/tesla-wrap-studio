@@ -112,7 +112,9 @@ final class EditorFlowTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Export wrap"].waitForExistence(timeout: 5))
         app.buttons["saveToFiles"].tap()
         let save = app.buttons["DOCPicker.actionButton"]
-        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        // The system document picker runs out of process and can be slow to appear on a cold simulator.
+        if !save.waitForExistence(timeout: 60) { print(app.debugDescription) }
+        XCTAssertTrue(save.exists)
         save.tap()
         XCTAssertTrue(app.staticTexts["Your PNG was saved to Files."].waitForExistence(timeout: 5))
         app.buttons["Done"].tap()
