@@ -108,3 +108,7 @@ Panel fills are stored as a point inside the panel plus a color, so saved design
 ## Credits
 
 Vehicle imagery and wrap templates come from [Tesla’s custom-wraps project](https://github.com/teslamotors/custom-wraps); the masks and overlays are derived from them. Tesla and its vehicle names are trademarks of Tesla, Inc. This is an independent project, not an official Tesla app. No rights to Tesla-owned assets are claimed.
+
+## License
+
+The original source code and documentation are [MIT licensed](LICENSE). Tesla artwork, images that depict it and Tesla trademarks are excluded; see [NOTICE.md](NOTICE.md).
