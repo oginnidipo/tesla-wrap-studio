@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main, ci-validate-xcodebuild]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick an iPhone simulator on the newest iOS runtime
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          found = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              match = re.search(r"SimRuntime\.iOS-([\d-]+)$", runtime)
+              if match:
+                  version = tuple(int(part) for part in match.group(1).split("-"))
+                  found += [(version, d["name"].endswith("Pro"), d["name"], d["udid"])
+                            for d in devices if d["name"].startswith("iPhone")]
+          best = max(found)
+          print(f"Using {best[2]}, iOS {best[0]}", file=sys.stderr)
+          print(best[3])
+          ')
+          echo "SIMULATOR_ID=$udid" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          xcodebuild -version
+          xcodebuild test \
+            -project "Tesla Car Wrap.xcodeproj" \
+            -scheme "Tesla Car Wrap" \
+            -destination "id=$SIMULATOR_ID" \
+            -parallel-testing-enabled NO \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Keep the result bundle from a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults
+          path: TestResults.xcresult
+          retention-days: 7
